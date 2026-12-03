@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yapılacaklar Listesi</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 28px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 24px;
+      color: #1a1a1a;
+      font-size: 1.6rem;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    #todoInput {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #todoInput:focus {
+      border-color: #4f46e5;
+    }
+
+    #addBtn {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 0 22px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    #addBtn:hover {
+      background: #4338ca;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #f0f0f0;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    li.completed span {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    li span {
+      flex: 1;
+      font-size: 1.05rem;
+      word-break: break-word;
+    }
+
+    .check-btn, .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      padding: 4px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .check-btn:hover {
+      background: #dcfce7;
+    }
+
+    .delete-btn:hover {
+      background: #fee2e2;
+    }
+
+    .empty {
+      text-align: center;
+      color: #9ca3af;
+      padding: 30px 0;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Yapılacaklar</h1>
+
+    <div class="input-group">
+      <input type="text" id="todoInput" placeholder="Yeni görev ekle..." autocomplete="off">
+      <button id="addBtn">Ekle</button>
+    </div>
+
+    <ul id="todoList"></ul>
+  </div>
+
+  <script>
+    // Veriyi localStorage'dan al
+    let todos = JSON.parse(localStorage.getItem("todos")) || [];
+
+    const input = document.getElementById("todoInput");
+    const addBtn = document.getElementById("addBtn");
+    const list = document.getElementById("todoList");
+
+    // Kaydetme fonksiyonu
+    function kaydet() {
+      localStorage.setItem("todos", JSON.stringify(todos));
+    }
+
+    // Listeyi ekrana bas
+    function render() {
+      list.innerHTML = "";
+
+      if (todos.length === 0) {
+        list.innerHTML = `<li class="empty">Henüz görev yok ✨</li>`;
+        return;
+      }
+
+      todos.forEach(todo => {
+        const li = document.createElement("li");
+        if (todo.completed) li.classList.add("completed");
+
+        li.innerHTML = `
+          <button class="check-btn" data-id="${todo.id}">
+            ${todo.completed ? "✅" : "⬜"}
+          </button>
+          <span>${todo.text}</span>
+          <button class="delete-btn" data-id="${todo.id}">🗑️</button>
+        `;
+
+        list.appendChild(li);
+      });
+    }
+
+    // Yeni görev ekle
+    function ekle() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      todos.push({
+        id: Date.now(),
+        text: text,
+        completed: false
+      });
+
+      input.value = "";
+      kaydet();
+      render();
+    }
+
+    // Eventler
+    addBtn.addEventListener("click", ekle);
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") ekle();
+    });
+
+    list.addEventListener("click", (e) => {
+      const id = Number(e.target.dataset.id);
+      if (!id) return;
+
+      // Tamamla / geri al
+      if (e.target.classList.contains("check-btn")) {
+        const todo = todos.find(t => t.id === id);
+        if (todo) {
+          todo.completed = !todo.completed;
+          kaydet();
+          render();
+        }
+      }
+
+      // Sil
+      if (e.target.classList.contains("delete-btn")) {
+        todos = todos.filter(t => t.id !== id);
+        kaydet();
+        render();
+      }
+    });
+
+    // Sayfa açılınca listeyi göster
+    render();
+  </script>
+</body>
+</html>

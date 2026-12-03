@@ -1,0 +1,18 @@
+JSON.stringify(): JavaScript nesnesini JSON metnine dönüştürür.
+JSON.parse() = JSON metnini tekrar JavaScript nesnesine dönüştürür.
+
+
+Map: Anahtar-değer ilişkisi tutar.
+
+Set: Tekrarlanmayan değerleri saklar.
+
+WeakMap: Nesneleri anahtar olarak tutar.
+
+WeakSet: Nesneleri saklar.
+
+set() =	Veri ekler
+get() =	Veri getirir
+has() =	Anahtar var mı kontrol eder
+delete() =	Veriyi siler
+
+Reflect = JavaScript nesneleri üzerinde işlem yapmamızı sağlayan yerleşik bir nesnedir.
